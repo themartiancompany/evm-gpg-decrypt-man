@@ -32,6 +32,7 @@ Ur reference client manual pages
 ==============================================================================
 
 .. image:: https://ur.data.humaninstrumentalityproject.org/ur-overlappin.png
+   :target: https://ur.humaninstrumentalityproject.org
    :alt: Ur logo
    :width: 500px
    :align: center
