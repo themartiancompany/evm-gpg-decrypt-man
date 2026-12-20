@@ -42,6 +42,7 @@ PREFIX ?= /usr/local
 DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/$(_PROJECT)
 DATA_DIR=$(DESTDIR)$(PREFIX)/share/$(_PROJECT)
 MAN_DIR?=$(DESTDIR)$(PREFIX)/share/man
+BUILD_DIR=build
 
 MAN_FILES=\
   $(wildcard \
@@ -86,19 +87,17 @@ gh-pages:
 	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)-$(_DATA_TYPE)" \
 	    --branch \
 	      "gh-pages" \
-	    "build" || \
+	    "$(BUILD_DIR)" || \
 	true; \
 	git \
 	  init \
-	    "build" \
+	    "$(BUILD_DIR)" \
 	    --initial-branch \
 	      "gh-pages" || \
 	true; \
-	make \
-	  build-man-html; \
 	git \
 	  -C \
-	    "build" \
+	    "$(BUILD_DIR)" \
 	  remote \
 	    add \
 	      "origin-$(_GITHUB_NS)" \
@@ -106,13 +105,15 @@ gh-pages:
 	true; \
 	git \
 	  -C \
-	    "build" \
+	    "$(BUILD_DIR)" \
 	  pull \
 	    "origin-$(_GITHUB_NS)" \
 	      "gh-pages" || \
 	true; \
+	make \
+	  build-man-html; \
 	cd \
-	  build; \
+	  "$(BUILD_DIR)"; \
 	git \
 	  add \
 	    *".html"; \
@@ -127,22 +128,22 @@ build-man:
 
 	mkdir \
 	  -p \
-	  "build"
+	  "$(BUILD_DIR)"
 	cp \
 	  $(MAN_FILES) \
 	  AUTHORS.rst \
-	  "build"; \
+	  "$(BUILD_DIR)"; \
 	sed \
 	  "s/insert.version.here/$(_VERSION)/g" \
 	  "variables.rst" > \
-	  "build/variables.rst"; \
+	  "$(BUILD_DIR)/variables.rst"; \
 	_HTTP_URL="$(_HTTP_URL)"; \
 	_DATA_HTTP_URL="$(_DATA_HTTP_URL)"; \
 	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "false" ]]; then \
 	  _HTTP_URL="$(_GHPAGES_HTTP_URL)"; \
 	  _DATA_HTTP_URL="$(_GHPAGES_DATA_HTTP_URL)"; \
 	fi; \
-	for _file in "build/"*".rst"; do \
+	for _file in "$(BUILD_DIR)/"*".rst"; do \
 	  sed \
 	    "s|insert.domain.here|$${_HTTP_URL}|g" \
 	    -i \
@@ -158,7 +159,7 @@ build-man:
 build-man-docutils:
 
 	cd \
-	  build; \
+	  "$(BUILD_DIR)"; \
 	echo \
 	  "$${PWD}"; \
 	for _file in $(MAN_FILES); do \
@@ -172,11 +173,9 @@ build-man-docutils:
 build-man-pandoc:
 
 	cd \
-	  build; \
+	  "$(BUILD_DIR)"; \
 	echo \
 	  "$${PWD}"; \
-	ls \
-	  -ls; \
 	for _file in $(MAN_FILES); do \
 	  echo \
 	    "Building manual for '$${_file}'."; \
@@ -201,20 +200,22 @@ build-man-html:
 	sed \
 	  "s/insert.version.here/$(_VERSION)/g" \
 	  "index.variables.rst" > \
-	  "build/index.variables.rst"; \
+	  "$(BUILD_DIR)/index.variables.rst"; \
 	cp \
 	  -v \
 	  "index.rst" \
 	  *".html" \
 	  *".css" \
-	  "build"; \
+	  "$(BUILD_DIR)"; \
 	_HTTP_URL="$(_HTTP_URL)"; \
 	_DATA_HTTP_URL="$(_DATA_HTTP_URL)"; \
 	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "false" ]]; then \
 	  _HTTP_URL="$(_GHPAGES_HTTP_URL)"; \
 	  _DATA_HTTP_URL="$(_GHPAGES_DATA_HTTP_URL)"; \
 	fi; \
-	for _file in "build/"*"tags.html"; do \
+	for _file \
+          in "$(BUILD_DIR)/favicon.html" \
+             "$(BUILD_DIR)/"*"tags.html"; do \
 	  sed \
 	    "s|insert.domain.here|$${_HTTP_URL}|g" \
 	    -i \
@@ -224,7 +225,7 @@ build-man-html:
 	    -i \
 	    "$${_file}"; \
 	done; \
-	for _file in "build/"*".rst"; do \
+	for _file in "$(BUILD_DIR)/"*".rst"; do \
 	  sed \
 	    "s|insert.version.here|$(_VERSION)|g" \
 	    -i \
@@ -241,10 +242,11 @@ build-man-html:
 	make \
 	  build-man-html-pandoc; \
 	cd \
-	  build; \
+	  "$(BUILD_DIR)"; \
 	rm \
 	  -vrf \
 	  "dark-mode.css" \
+	  "favicon.html" \
 	  *"tags.html" \
 	  "$${PWD}/"*.1 \
 	  "$${PWD}/"*".1.rst" \
@@ -253,7 +255,7 @@ build-man-html:
 build-man-html-docutils:
 
 	cd \
-	  "build"; \
+	  "$(BUILD_DIR)"; \
 	for _file in $(MAN_FILES); do \
 	echo \
 	  "Building HTML manual for '$${_file}'."; \
@@ -274,7 +276,7 @@ build-man-html-docutils:
 build-man-html-pandoc:
 
 	cd \
-	  "build"; \
+	  "$(BUILD_DIR)"; \
 	for _file in $(MAN_FILES); do \
 	  echo \
 	    "Building HTML manual for '$${_file}'."; \
@@ -296,6 +298,8 @@ build-man-html-pandoc:
 	      "$${PWD}/$${_file%.1.rst}.tags.html" \
 	    -H \
 	      "dark-mode.css" \
+	    -H \
+	      "favicon.html" \
 	    -s \
 	      "$${PWD}/$${_file%.1.rst}.temp.html" \
 	    -V \
@@ -323,6 +327,8 @@ build-man-html-pandoc:
 	    "$${PWD}/index.tags.html" \
 	  -H \
 	    "dark-mode.css" \
+	  -H \
+	    "favicon.html" \
 	  -V \
 	    title="" \
 	  -V \
@@ -348,6 +354,8 @@ build-man-html-pandoc:
 	    "$${PWD}/AUTHORS.tags.html" \
 	  -H \
 	    "dark-mode.css" \
+	  -H \
+	    "favicon.html" \
 	  -V \
 	    title="" \
 	  -V \
@@ -378,13 +386,13 @@ install-man:
 
 	$(_INSTALL_DIR) \
 	  "$(MAN_DIR)/man1"
-	if [[ ! -e "build" ]]; then \
+	if [[ ! -e "$(BUILD_DIR)" ]]; then \
 	  make \
 	    build-man; \
 	fi
 	for _file in $(MAN_FILES); do \
           $(_INSTALL_FILE) \
-	    "$${PWD}/build/$${_file%.rst}" \
+	    "$(BUILD_DIR)/$${_file%.rst}" \
 	    "$(MAN_DIR)/man1/$${_file%.rst}"; \
 	done
 
@@ -395,12 +403,11 @@ publish-gh-pages:
 	make \
 	  "gh-pages"; \
 	cd \
-	  "build"; \
+	  "$(BUILD_DIR)"; \
 	git \
 	  push \
 	    "origin-$(_GITHUB_NS)" \
-	    "gh-pages" \
-	    --force
+	    "gh-pages"
 
 uninstall: uninstall-man
 
@@ -423,6 +430,7 @@ _PHONY_TARGETS=\
   install \
   install-doc \
   install-man \
+  prepare-man \
   publish \
   publish-gh-pages \
   uninstall \
