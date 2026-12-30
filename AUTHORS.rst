@@ -28,7 +28,7 @@
 
 
 ====================================================================================================================================
-Ur manuals authors
+EVM GNUPG Decrypt (evm-gpg-decrypt) manuals authors
 ====================================================================================================================================
 
 * Pellegrino Prevete
@@ -43,6 +43,6 @@ Ur manuals authors
   * e-mail: `truocolo@aol.com <mailto:truocolo@aol.com>`_
 
 
-The Ur application store manuals
+The EVM GNUPG Decrypt manuals
 are released under the terms of the
 GNU Affero General Public License version 3.
